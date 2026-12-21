@@ -32,6 +32,7 @@ The **"Cache all Discogs covers"** command lists every markdown file in the vaul
 
 - **Maximum image size** — max width/height of the cover, in pixels (default 300).
 - **Alignment** — left / center / right.
+- **Release ID property** — name of the frontmatter property holding the Discogs release ID (default: `discogs`).
 - **Discogs token (optional)** — a personal access token from [discogs.com/settings/developers](https://www.discogs.com/settings/developers). Without it, Discogs limits requests to 25/min; with it, 60/min. The token is only used in the `Authorization` header of requests to `api.discogs.com` and is never sent anywhere else.
 
 ## Installation

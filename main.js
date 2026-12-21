@@ -9,6 +9,9 @@ const STRINGS = {
     alignLeft: "Left",
     alignCenter: "Center",
     alignRight: "Right",
+    settingFieldName: "Release ID property",
+    settingFieldDesc:
+      "Name of the frontmatter property that holds the Discogs release ID (or a release URL).",
     settingTokenName: "Discogs token (optional)",
     settingTokenDesc:
       "Personal Discogs token: raises the rate limit from 25 to 60 requests/min. Create one at discogs.com/settings/developers.",
@@ -27,6 +30,9 @@ const STRINGS = {
     alignLeft: "Gauche",
     alignCenter: "Centre",
     alignRight: "Droite",
+    settingFieldName: "Propriété de l'ID de release",
+    settingFieldDesc:
+      "Nom de la propriété du frontmatter qui contient l'ID de la release Discogs (ou une URL de release).",
     settingTokenName: "Token Discogs (optionnel)",
     settingTokenDesc:
       "Jeton personnel Discogs : fait passer la limite de requêtes de 25 à 60/min. À créer sur discogs.com/settings/developers.",
@@ -75,6 +81,7 @@ const DEFAULT_SETTINGS = {
   maxSize: 300,
   alignment: "center",
   discogsToken: "",
+  idField: "discogs",
 };
 
 function extractReleaseId(value) {
@@ -132,7 +139,7 @@ module.exports = class DiscogsCoverPlugin extends Plugin {
     if (!view || !view.file || !inlineTitleEl) return;
 
     const frontmatter = this.app.metadataCache.getFileCache(view.file)?.frontmatter;
-    const releaseId = extractReleaseId(frontmatter?.discogs);
+    const releaseId = extractReleaseId(frontmatter?.[this.settings.idField || "discogs"]);
     const key = releaseId ? `${view.file.path}:${releaseId}` : null;
 
     // active-leaf-change et layout-change se déclenchent souvent ensemble
@@ -281,7 +288,7 @@ module.exports = class DiscogsCoverPlugin extends Plugin {
     const releaseIds = new Set();
     for (const file of this.app.vault.getMarkdownFiles()) {
       const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
-      const releaseId = extractReleaseId(frontmatter?.discogs);
+      const releaseId = extractReleaseId(frontmatter?.[this.settings.idField || "discogs"]);
       if (releaseId) releaseIds.add(releaseId);
     }
 
@@ -343,6 +350,21 @@ class DiscogsCoverSettingTab extends PluginSettingTab {
           .onChange(async (value) => {
             this.plugin.settings.alignment = value;
             await this.plugin.saveSettings();
+          })
+      );
+
+    new Setting(this.containerEl)
+      .setName(i18n.settingFieldName)
+      .setDesc(i18n.settingFieldDesc)
+      .addText((text) =>
+        text
+          .setPlaceholder("discogs")
+          .setValue(this.plugin.settings.idField)
+          .onChange(async (value) => {
+            this.plugin.settings.idField = value.trim() || "discogs";
+            await this.plugin.saveSettings();
+            this.plugin._pendingKey = undefined;
+            this.plugin.renderCover();
           })
       );
 
